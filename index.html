@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PCR (중합효소 연쇄 반응) 실시간 시뮬레이션</title>
+  <!-- Google Fonts: Outfit (English numbers/UI) and Noto Sans KR (Korean text) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Outfit:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dark-mode"> <!-- Defaulting to premium dark mode as suggested -->
+
+  <div class="app-container">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-area">
+          <svg class="logo-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor"
+            stroke-width="2.5">
+            <path d="M4.5 10.5C4.5 7.46 6.96 5 10 5s5.5 2.46 5.5 5.5S13 16 10 16s-5.5-2.46-5.5-5.5z" />
+            <path d="M10 2v3M10 16v6M3 10.5h2M15 10.5h6" />
+            <path d="M19.5 7.5l-2.5 2.5m2.5 3l-2.5-2.5" />
+          </svg>
+          <span class="logo-text">PCR 시뮬레이션</span>
+        </div>
+
+        <div class="header-actions">
+          <!-- Theme Toggle Switch -->
+          <button id="theme-toggle-btn" class="icon-btn" title="테마 변경 (다크/라이트)">
+            <!-- Sun icon for light mode (visible in dark) -->
+            <svg class="sun-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <!-- Moon icon for dark mode (visible in light) -->
+            <svg class="moon-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <!-- Sidebar Collapse Toggle Button -->
+          <button id="sidebar-toggle-btn" class="icon-btn" title="메뉴 접기">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="11 17 6 12 11 7"></polyline>
+              <polyline points="18 17 13 12 18 7"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-content">
+        <!-- Stage & Cycle Status Board -->
+        <div class="status-card">
+          <div class="status-label">현재 상태</div>
+          <div class="status-grid">
+            <div class="grid-item">
+              <span class="grid-label">사이클</span>
+              <span id="info-cycle" class="grid-value outfit">0 / 4</span>
+            </div>
+            <div class="grid-item">
+              <span class="grid-label">온도</span>
+              <span id="info-temp" class="grid-value outfit">25°C</span>
+            </div>
+          </div>
+          <div id="info-stage-name" class="stage-badge stage-ready">준비 완료</div>
+          <p id="info-stage-desc" class="stage-desc">
+            시뮬레이션 재생 버튼을 눌러 PCR(중합효소 연쇄 반응) 과정을 시작하세요.
+            각 단계별 분자 수준의 변화가 오른쪽 화면에 나타납니다.
+          </p>
+        </div>
+
+        <!-- Controls Panel -->
+        <div class="control-panel">
+          <div class="control-label">시뮬레이션 제어</div>
+          <div class="control-buttons-row">
+            <button id="control-prev" class="control-btn" title="이전 단계">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="19 20 9 12 19 4 19 20"></polygon>
+                <line x1="5" y1="19" x2="5" y2="5"></line>
+              </svg>
+              <span>이전 단계</span>
+            </button>
+
+            <button id="control-play" class="control-btn primary" title="재생/일시정지">
+              <!-- Play Icon -->
+              <svg class="play-svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              <!-- Pause Icon -->
+              <svg class="pause-svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"
+                style="display: none;">
+                <rect x="6" y="4" width="4" height="16"></rect>
+                <rect x="14" y="4" width="4" height="16"></rect>
+              </svg>
+              <span id="play-text">자동 재생</span>
+            </button>
+
+            <button id="control-next" class="control-btn" title="다음 단계">
+              <span>다음 단계</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 4 15 12 5 20 5 4"></polygon>
+                <line x1="19" y1="5" x2="19" y2="19"></line>
+              </svg>
+            </button>
+          </div>
+
+          <div class="control-buttons-row second-row">
+            <button id="control-reset" class="control-btn danger-outline" title="초기화">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+              </svg>
+              <span>시뮬레이션 초기화</span>
+            </button>
+          </div>
+
+          <!-- Speed Control Slider -->
+          <div class="speed-control">
+            <div class="speed-header">
+              <span class="speed-title">재생 속도</span>
+              <span id="speed-value" class="outfit">1.0x</span>
+            </div>
+            <input type="range" id="speed-slider" min="0.25" max="2" step="0.25" value="1.0">
+          </div>
+        </div>
+
+        <!-- Molecular Summary Card -->
+        <div class="summary-card">
+          <div class="summary-title">분자 통계</div>
+          <div class="summary-grid">
+            <div class="summary-item">
+              <div class="summary-label">전체 double-stranded DNA</div>
+              <div id="stat-total-dsdna" class="summary-val outfit">1</div>
+            </div>
+            <div class="summary-item">
+              <div class="summary-label">Target DNA 단편 수</div>
+              <div id="stat-target-dsdna" class="summary-val highlight outfit">0</div>
+            </div>
+          </div>
+          <div class="summary-tip">
+            * 3번째 사이클이 완료된 후부터 양끝이 프라이머로 정의된 짧은 <strong>Target DNA 가닥</strong>이 생성되기 시작합니다!
+          </div>
+        </div>
+
+        <!-- PCR Explanation Panels (Educational Content) -->
+        <div class="educational-section">
+          <h3>PCR 핵심 이론 학습</h3>
+
+          <div class="accordion-item">
+            <div class="accordion-header">
+              <span>PCR이란 무엇인가요?</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+            <div class="accordion-body">
+              <p><strong>중합효소 연쇄 반응(PCR)</strong>은 특정 DNA 부위를 단시간에 기하급수적으로 복제·증폭하는 분자생물학적 기술입니다. 범죄 수사, 친자 확인, 질병(코로나19
+                등) 진단에 널리 사용됩니다.</p>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <div class="accordion-header">
+              <span>PCR 3단계 원리</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+            <div class="accordion-body">
+              <ol>
+                <li><strong>1단계: 열변성 (Denaturation, 94~96°C)</strong><br>높은 열로 수소 결합을 끊어 이중 가닥 DNA를 단일 가닥 2개로 분리합니다.
+                </li>
+                <li><strong>2단계: 프라이머 결합 (Annealing, 50~65°C)</strong><br>온도를 낮춰 표적 DNA 양 끝에 상보적인 짧은 단일 가닥 DNA 조각인 프라이머를
+                  결합시킵니다.</li>
+                <li><strong>3단계: 신장 (Extension, 72°C)</strong><br>온천 환경에서 자라는 세균에서 추출하여 열에 강한 <strong>Taq DNA
+                    중합효소</strong>가 프라이머 3' 말단부터 뉴클레오타이드(dNTP)를 덧붙여 상보적인 새로운 가닥을 합성합니다.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <div class="accordion-header">
+              <span>Target DNA가 3사이클에 나오는 이유</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+            <div class="accordion-body">
+              <p>원래의 긴 주형 DNA 가닥에서 합성이 시작될 때는 방향성에 따라 끝없이 합성됩니다. 2사이클에서 이 불완전하게 합성된 새로운 가닥이 주형이 되어 프라이머가 결합하면, 합성의 끝부분이
+                이전 프라이머의 시작부위에서 정지하게 됩니다. 따라서 3사이클째 비로소 양옆의 경계가 정확하게 정해진 <strong>Target DNA 단편(Target
+                  fragment)</strong>이 최초로 생성되며, 4사이클 이후부터는 이 가닥들이 기하급수적으로 증폭됩니다.</p>
+            </div>
+          </div>
+
+          <div class="legend-card">
+            <h4>시뮬레이션 범례</h4>
+            <div class="legend-list">
+              <div class="legend-item"><span class="legend-color nt-a"></span>A (아데닌)</div>
+              <div class="legend-item"><span class="legend-color nt-t"></span>T (티민)</div>
+              <div class="legend-item"><span class="legend-color nt-g"></span>G (구아닌)</div>
+              <div class="legend-item"><span class="legend-color nt-c"></span>C (사이토신)</div>
+              <div class="legend-item"><span class="legend-color primer"></span>프라이머 가닥</div>
+              <div class="legend-item"><span class="legend-color synthesized"></span>새로 합성된 가닥</div>
+              <div class="legend-item"><span class="legend-polymerase">Taq</span>Taq DNA 중합효소</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        © 2026 Made By 충국쌤
+      </div>
+    </aside>
+
+    <!-- CANVAS WORKSPACE -->
+    <main class="canvas-wrapper">
+
+      <!-- COLLAPSE OVERLAY TRIGGER (Visible when sidebar is collapsed) -->
+      <button id="sidebar-expand-btn" class="expand-btn ripple-btn" title="메뉴 열기" style="display: none;">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="13 17 18 12 13 7"></polyline>
+          <polyline points="6 17 11 12 6 7"></polyline>
+        </svg>
+      </button>
+
+      <!-- RENDER CANVAS -->
+      <canvas id="pcr-canvas"></canvas>
+
+      <!-- ZOOM CONTROLS OVERLAY (Canvas UI) -->
+      <div class="canvas-zoom-controls">
+        <button id="zoom-in" class="canvas-icon-btn" title="확대">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <button id="zoom-out" class="canvas-icon-btn" title="축소">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <button id="zoom-fit" class="canvas-icon-btn" title="화면 맞춤">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- TEMPERATURE DIAL OVERLAY (Top Center-Right) -->
+      <div class="temp-indicator-panel">
+        <svg class="temp-dial" viewBox="0 0 100 100" width="80" height="80">
+          <circle class="dial-bg" cx="50" cy="50" r="42" fill="none" stroke-width="8"></circle>
+          <circle id="dial-progress" class="dial-progress" cx="50" cy="50" r="42" fill="none" stroke-width="8"
+            stroke-dasharray="264" stroke-dashoffset="264"></circle>
+          <text id="dial-temp-text" class="dial-text outfit" x="50" y="55" text-anchor="middle">25°C</text>
+        </svg>
+        <div class="temp-label">실시간 온도</div>
+      </div>
+
+      <!-- FLOATING CONTROLS (Only visible when sidebar is collapsed) -->
+      <div id="floating-controls" class="floating-controls-panel" style="display: none;">
+        <div class="floating-drag-handle">
+          <span>PCR CONTROLS</span>
+        </div>
+        <div class="floating-buttons-row">
+          <button id="float-control-prev" class="float-btn" title="이전 단계">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polygon points="19 20 9 12 19 4 19 20"></polygon>
+              <line x1="5" y1="19" x2="5" y2="5"></line>
+            </svg>
+          </button>
+
+          <button id="float-control-play" class="float-btn primary" title="재생/일시정지">
+            <svg class="play-svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <svg class="pause-svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"
+              style="display: none;">
+              <rect x="6" y="4" width="4" height="16"></rect>
+              <rect x="14" y="4" width="4" height="16"></rect>
+            </svg>
+          </button>
+
+          <button id="float-control-next" class="float-btn" title="다음 단계">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polygon points="5 4 15 12 5 20 5 4"></polygon>
+              <line x1="19" y1="5" x2="19" y2="19"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="floating-buttons-row">
+          <button id="float-control-reset" class="float-btn danger-outline" title="시뮬레이션 초기화">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+            </svg>
+            <span>초기화</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MOBILE / TABLET GESTURE GUIDE OVERLAY (Briefly shown or togglable) -->
+      <div id="gesture-guide" class="gesture-guide-overlay">
+        <div class="guide-content">
+          <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M18 10a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2H8V6a3 3 0 0 0-6 0v8a8 8 0 0 0 16 0V10z"></path>
+            <path d="M22 14a2 2 0 1 1-4 0v-4a2 2 0 1 1 4 0v4z"></path>
+          </svg>
+          <p>화면을 드래그하여 이동하고, 두 손가락으로 벌려 확대/축소(Pinch Zoom)할 수 있습니다.</p>
+          <button id="guide-close-btn" class="guide-btn">이해했습니다</button>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
